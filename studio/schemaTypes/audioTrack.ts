@@ -138,7 +138,23 @@ export const audioTrack = defineType({
       type: "string",
       group: "details",
       description:
-        "Permanent episode identifier. Migrated episodes: paste the original GUID from the existing RSS feed, exactly. Once this recording is live, DO NOT change it — podcast apps use it to tell episodes apart, and editing it makes every app treat the episode as brand new.",
+        "Filled in automatically. Leave it alone. Podcast apps use this to tell episodes apart, so changing it after the episode is live makes every app treat it as brand new. Only replace it when migrating an episode from an existing feed — then paste that episode's original GUID, exactly.",
+      // Generated on creation so this is never a decision the editor has to
+      // make. It used to be an empty required field, which invited whatever
+      // was to hand — "Episode 1" was typed into it once — and a GUID that
+      // reads like a label invites being tidied up later, which is the one
+      // edit that breaks every subscriber. A UUID reads as machinery, and
+      // matches the Anchor-issued GUIDs the migrated episodes already carry.
+      //
+      // crypto.randomUUID needs a secure context; the studio is served over
+      // https, and the fallback keeps local http dev working.
+      initialValue: () =>
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+              const r = (Math.random() * 16) | 0;
+              return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+            }),
       validation: (Rule) => Rule.required(),
       // Deliberately editable. This was previously locked as soon as the field
       // held any value, which sealed in placeholder GUIDs typed before the
