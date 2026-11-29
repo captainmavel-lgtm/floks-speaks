@@ -10,7 +10,6 @@ import {
 } from "@/lib/content";
 import {
   getRecordings,
-  getHomepage,
   getArticles,
   getCollections,
   getEvents,
@@ -42,9 +41,8 @@ export const metadata = pageMeta({
    ========================================================================= */
 
 export default async function Home() {
-  const [recordings, homepage, articles, collections, events] = await Promise.all([
+  const [recordings, articles, collections, events] = await Promise.all([
     getRecordings(),
-    getHomepage(),
     getArticles(),
     getCollections(),
     getEvents(),
@@ -54,8 +52,15 @@ export default async function Home() {
      cadence rather than from the render body. */
   const { upcoming: upcomingEvents, past: pastEvents } = events;
 
-  // Featured track from the homepage singleton, or fall back to first recording
-  const featured = homepage?.featuredTrack ?? recordings[0];
+  /* Always the newest published recording. There used to be a
+     `featuredTrack` reference on the Homepage singleton that took priority
+     over this, so the hero could be pinned to one piece by hand. It was
+     removed: a pin that overrides the running order looks identical to a
+     caching bug from the outside, and it silently stops the hero moving
+     when a new episode goes out — on a site whose whole point is the
+     newest piece. Recordings arrive sorted newest-first.
+     Removed from the studio schema too, so the field cannot be set. */
+  const featured = recordings[0];
 
   // Latest three by publish date (recordings already sorted newest-first)
   /* The hero opens on the featured piece, so Latest starts after it rather

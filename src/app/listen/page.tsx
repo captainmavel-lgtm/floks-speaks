@@ -11,7 +11,6 @@ import {
   getRecordings,
   getCollections,
   getThemes,
-  getHomepage,
 } from "@/lib/sanity-queries";
 import EpisodePlayButton from "@/components/episode-play-button";
 import Library from "@/components/library";
@@ -65,15 +64,14 @@ export default async function ListenPage({
 }: {
   searchParams: Promise<{ theme?: string }>;
 }) {
-  const [recordings, collections, themes, homepage] = await Promise.all([
+  const [recordings, collections, themes] = await Promise.all([
     getRecordings(),
     getCollections(),
     getThemes(),
-    getHomepage(),
   ]);
 
-  // Featured from homepage singleton, or first recording
-  const featured = homepage?.featuredTrack ?? recordings[0];
+  /* Newest published recording, matching the home page. See the note there. */
+  const featured = recordings[0];
 
   /* One document type backs both threads and curated sets, so split them by
      `kind` here. Documents created before `kind` existed have no value — a

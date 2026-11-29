@@ -19,12 +19,6 @@ export const homepage = defineType({
       options: { hotspot: true },
     }),
     defineField({
-      name: "featuredTrack",
-      title: "Featured recording",
-      type: "reference",
-      to: [{ type: "audioTrack" }],
-    }),
-    defineField({
       name: "curatedCollections",
       title: "Explore by Theme — featured collections",
       type: "array",
